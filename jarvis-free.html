@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jarvis</title>
+<meta name="theme-color" content="#070b14"><meta name="mobile-web-app-capable" content="yes">
+<script>try{const i='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#070b14"/><circle cx="256" cy="256" r="150" fill="#22d3ee"/></svg>');const m={name:"Jarvis",short_name:"Jarvis",start_url:location.href,display:"standalone",background_color:"#070b14",theme_color:"#070b14",icons:[{src:i,sizes:"512x512",type:"image/svg+xml",purpose:"any"}]};const l=document.createElement("link");l.rel="manifest";l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:"application/manifest+json"}));document.head.appendChild(l)}catch(e){}</script>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#0f172a;--mute:#64748b;--acc:#0891b2;--acc2:#6366f1;--line:#e2e8f0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#070b14;--card:#0f1626;--text:#e6edf7;--mute:#8393ad;--acc:#22d3ee;--acc2:#818cf8;--line:#1e2a42}}
+:root[data-theme="dark"]{--bg:#070b14;--card:#0f1626;--text:#e6edf7;--mute:#8393ad;--acc:#22d3ee;--acc2:#818cf8;--line:#1e2a42}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px}
+header b{letter-spacing:.3em;font-size:14px}
+.hb button{background:none;border:1px solid var(--line);color:var(--mute);border-radius:10px;padding:6px 10px;font-size:13px;margin-left:6px}
+.stage{display:flex;flex-direction:column;align-items:center;padding:6px 16px 0}
+.orb{width:128px;height:128px;border-radius:50%;border:0;cursor:pointer;color:#fff;font-size:34px;
+background:radial-gradient(circle at 35% 30%,var(--acc),var(--acc2));box-shadow:0 0 0 0 var(--acc);opacity:.45;transition:.3s}
+.orb.on{opacity:.85;animation:p 2.4s infinite}.orb.awake{opacity:1;animation:p 1s infinite}.orb.think{animation:s 1s linear infinite}
+@keyframes p{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 55%,transparent)}100%{box-shadow:0 0 0 38px transparent}}
+@keyframes s{to{filter:hue-rotate(360deg)}}
+#status{margin:12px 0 2px;font-size:14px;color:var(--mute);text-align:center;min-height:20px}
+#log{flex:1;overflow-y:auto;padding:8px 16px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:85%;padding:9px 13px;border-radius:16px;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.u{align-self:flex-end;background:var(--acc2);color:#fff}.j{align-self:flex-start;background:var(--card);border:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button{background:var(--acc);color:#04202a;border:0;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+form{display:flex;gap:8px;padding:10px 16px 14px}
+input{flex:1;min-width:0;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:16px}
+form button{background:var(--acc2);color:#fff;border:0;border-radius:14px;padding:0 18px;font-size:16px}
+#panel{display:none;position:fixed;inset:0;background:var(--bg);padding:20px;overflow:auto;z-index:5}
+#panel h3{margin:0 0 4px}#panel p{color:var(--mute);font-size:13px;margin:0 0 12px}
+.row{display:flex;gap:8px;margin-bottom:8px}.row input{padding:10px}
+.ct{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.ct button{background:none;border:0;color:#ef4444}
+.big{width:100%;padding:12px;border:0;border-radius:12px;background:var(--acc2);color:#fff;font-size:16px;margin-top:10px}
+</style>
+</head>
+<body>
+<header><b>JARVIS</b><span class="hb"><button id="cb">Setup</button><button id="tb">Theme</button></span></header>
+<div class="stage"><button class="orb" id="orb" aria-label="Toggle microphone">🎙</button><div id="status">Tap the orb, then say “Hello Jarvis”</div></div>
+<div id="log"></div>
+<form id="f"><input id="t" placeholder="Or type a command…" autocomplete="off"><button>Go</button></form>
+
+<div id="panel">
+<h3>Smart brain (optional, free)</h3><p>Jarvis already works without this for simple commands. For smart answers, get a free key at aistudio.google.com/apikey and paste it here. Saved only on this phone.</p><div class="row"><input id="ak" type="password" placeholder="AIza…"></div><button class="big" id="sk">Save key</button><h3 style="margin-top:22px">Contacts</h3><p>Jarvis uses these to message or call people. Saved only on this device.</p>
+<div class="row"><input id="cn" placeholder="Name (e.g. Rahul)"><input id="cp" placeholder="+911234567890" inputmode="tel"></div>
+<button class="big" id="add">Add contact</button><div id="cl" style="margin-top:14px"></div>
+<button class="big" id="close" style="background:var(--card);color:var(--text);border:1px solid var(--line)">Close</button>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const WAKE=["hello jarvis","hey jarvis","hi jarvis"], STOPS=["stop","jarvis stop","stop jarvis"];
+let listening=false,awake=false,speaking=false,busy=false,rec=null,sample=null,hist=[];
+
+/* ---------- storage (guarded) ---------- */
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let contacts=store.get("contacts",{});let KEY=store.get("key","");
+
+/* ---------- ui helpers ---------- */
+function say(text,cls){const d=document.createElement("div");d.className="m "+cls;d.textContent=text;$("log").appendChild(d);$("log").scrollTop=1e9;return d}
+function status(s){$("status").textContent=s}
+function orb(){const o=$("orb");o.className="orb"+(busy?" think":awake?" awake":listening?" on":"")}
+function speak(text){
+  say(text,"j");
+  if(!window.speechSynthesis)return;
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);
+  u.onstart=()=>{speaking=true};u.onend=u.onerror=()=>{speaking=false};speechSynthesis.speak(u);
+}
+function go(url){const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}
+
+/* ---------- actions ---------- */
+const APPS={youtube:["vnd.youtube://","https://youtube.com"],whatsapp:["whatsapp://","https://web.whatsapp.com"],instagram:["instagram://","https://instagram.com"],
+spotify:["spotify://","https://open.spotify.com"],gmail:["googlegmail://","https://mail.google.com"],maps:["geo:0,0?q=","https://maps.google.com"],
+telegram:["tg://","https://web.telegram.org"],twitter:["twitter://","https://x.com"],x:["twitter://","https://x.com"],facebook:["fb://","https://facebook.com"],
+netflix:["nflx://","https://netflix.com"],chrome:["googlechrome://","https://google.com"],phone:["tel:",""],messages:["sms:",""],camera:["",""]};
+const num=c=>{const n=contacts[(c||"").toLowerCase()];return n?n.replace(/[^\d+]/g,""):""};
+function linkFor(a){
+  switch(a.type){
+    case"open_website":return[a.url,/^https?:/.test(a.url)?a.url:"https://"+a.url];
+    case"search":return["Search: "+a.query,"https://www.google.com/search?q="+encodeURIComponent(a.query)];
+    case"open_app":{const k=(a.name||"").toLowerCase().replace(/\s+/g,"");const e=APPS[k];
+      if(!e)return["Search "+a.name,"https://www.google.com/search?q="+encodeURIComponent(a.name)];
+      return["Open "+a.name,e[0]||e[1]]}
+    case"send_message":{const n=num(a.contact).replace("+","");
+      if(a.via==="sms")return["SMS "+a.contact,"sms:"+(n?"+"+n:"")+"?body="+encodeURIComponent(a.message)];
+      return["WhatsApp "+a.contact,n?"https://wa.me/"+n+"?text="+encodeURIComponent(a.message):"https://wa.me/?text="+encodeURIComponent(a.message)]}
+    case"call":return["Call "+a.contact,"tel:"+num(a.contact)];
+    case"email":return["Email "+(a.to||""),"mailto:"+(a.to||"")+"?subject="+encodeURIComponent(a.subject||"")+"&body="+encodeURIComponent(a.body||"")];
+  }return null;
+}
+
+/* ---------- brain ---------- */
+const SYS=()=>`You are JARVIS, a witty, brief voice assistant on the user's phone.
+Reply ONLY with JSON (no markdown): {"say":"spoken reply under 20 words","actions":[...]}
+Actions: {"type":"open_website","url":"youtube.com"} {"type":"search","query":"..."} {"type":"open_app","name":"WhatsApp"}
+{"type":"send_message","contact":"name","message":"text","via":"whatsapp|sms"} {"type":"call","contact":"name"} {"type":"email","to":"","subject":"","body":""}
+Known contacts: ${Object.keys(contacts).join(", ")||"none yet"}. For plain questions answer in "say" with empty actions.
+If a contact is unknown, say so and ask the user to add them under Contacts. Never do anything harmful or financial.`;
+function parseLocal(raw){
+  const t=raw.trim().replace(/[.!?]+$/,"");let m;
+  if(m=t.match(/^(?:please )?(?:send (?:a )?(?:whatsapp |sms )?(?:message|text|msg) to|message|text|whatsapp|sms|msg) (.+?) (?:saying|that says|and say|to say|say|that) (.+)$/i)){
+    return{say:"Messaging "+m[1]+".",actions:[{type:"send_message",contact:m[1],message:m[2],via:/\bsms\b|\btext\b/i.test(t.split(m[2])[0])?"sms":"whatsapp"}]}}
+  if(m=t.match(/^(?:call|phone|dial) (.+)$/i))return{say:"Calling "+m[1]+".",actions:[{type:"call",contact:m[1]}]};
+  if(m=t.match(/^(?:play|watch) (.+?)(?: on youtube)?$/i))return{say:"Playing "+m[1]+" on YouTube.",actions:[{type:"open_website",url:"https://www.youtube.com/results?search_query="+encodeURIComponent(m[1])}]};
+  if(m=t.match(/^(?:search|google|look up|find)(?: for)? (.+)$/i))return{say:"Searching for "+m[1]+".",actions:[{type:"search",query:m[1]}]};
+  if(m=t.match(/^(?:open|launch|start|go to) (.+)$/i)){
+    const n=m[1].replace(/^the /i,"").replace(/ app$/i,"").trim(),k=n.toLowerCase().replace(/\s+/g,"");
+    if(APPS[k])return{say:"Opening "+n+".",actions:[{type:"open_app",name:n}]};
+    return{say:"Opening "+n+".",actions:[{type:"open_website",url:/\./.test(n)?n.replace(/\s+/g,""):k+".com"}]}}
+  if(/what.*\btime\b/i.test(t))return{say:"It’s "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}),actions:[]};
+  if(/what.*\b(date|day)\b/i.test(t))return{say:"Today is "+new Date().toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"}),actions:[]};
+  return null;
+}
+async function gemini(){
+  const contents=hist.map(m=>({role:m.role==="user"?"user":"model",parts:[{text:m.content}]}));
+  const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key="+encodeURIComponent(KEY),{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:SYS()}]},contents,generationConfig:{responseMimeType:"application/json",maxOutputTokens:500}})});
+  if(!res.ok)throw{code:"api"};const j=await res.json();return j.candidates[0].content.parts[0].text;
+}
+async function ask(text){
+  if(busy)return;busy=true;orb();status("Thinking…");say(text,"u");
+  try{
+    let d=parseLocal(text);
+    if(!d){
+      if(!KEY)d={say:"I don’t know that one. Here’s a search. Add a free key in Setup for smart answers.",actions:[{type:"search",query:text}]};
+      else{
+        hist.push({role:"user",content:text});hist=hist.slice(-8);while(hist.length&&hist[0].role!=="user")hist.shift();
+        const raw=await gemini();d=JSON.parse(raw.slice(raw.indexOf("{"),raw.lastIndexOf("}")+1));
+        hist.push({role:"assistant",content:d.say||""});
+      }
+    }
+    const links=(d.actions||[]).map(linkFor).filter(Boolean);
+    speak(d.say||"Done.");
+    if(links.length){
+      const box=document.createElement("div");box.className="chips";
+      links.forEach(([label,url])=>{const b=document.createElement("button");b.textContent=label;b.onclick=()=>go(url);box.appendChild(b)});
+      $("log").lastChild.appendChild(box);$("log").scrollTop=1e9;
+      setTimeout(()=>go(links[0][1]),900);
+    }
+  }catch(e){
+    speak(e&&e.code==="api"?"Your free key has a problem. Check Setup.":"I had a hiccup. Try again.");
+  }
+  busy=false;orb();status(awake?"Listening… say “stop” to sleep":listening?"Say “Hello Jarvis”":"Tap the orb to start");
+}
+
+/* ---------- voice ---------- */
+function handle(raw){
+  if(speaking||busy)return;
+  const t=raw.toLowerCase().replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim();if(!t)return;
+  if(awake&&STOPS.includes(t)){awake=false;speechSynthesis.cancel();orb();status("Asleep. Say “Hello Jarvis”");say("Going to sleep.","j");return}
+  if(!awake){
+    const w=WAKE.find(w=>t.includes(w));if(!w)return;
+    awake=true;orb();status("Listening… say “stop” to sleep");
+    const rest=t.split(w).pop().trim();
+    if(rest)ask(rest);else speak("Hello, I’m listening.");return;
+  }
+  ask(t);
+}
+function startRec(){
+  if(!SR){say("Voice isn’t supported in this browser. Use Chrome, or type below.","j");return}
+  rec=new SR();rec.lang="en-US";rec.continuous=true;rec.interimResults=false;
+  rec.onresult=e=>handle(e.results[e.results.length-1][0].transcript);
+  rec.onend=()=>{if(listening)setTimeout(()=>{try{rec.start()}catch(e){}},300)};
+  rec.onerror=e=>{if(e.error==="not-allowed"){listening=false;orb();status("Microphone blocked. Allow it in browser settings.")}};
+  try{rec.start()}catch(e){}
+}
+$("orb").onclick=()=>{
+  if(listening){listening=false;awake=false;try{rec.stop()}catch(e){}speechSynthesis.cancel();orb();status("Mic off. Tap the orb to start");return}
+  listening=true;orb();status("Say “Hello Jarvis”");startRec();
+};
+$("f").onsubmit=e=>{e.preventDefault();const v=$("t").value.trim();if(v){$("t").value="";awake=true;ask(v)}};
+
+/* ---------- contacts panel ---------- */
+function drawContacts(){
+  const box=$("cl");box.textContent="";
+  Object.entries(contacts).forEach(([n,p])=>{
+    const r=document.createElement("div");r.className="ct";const s=document.createElement("span");s.textContent=n+" · "+p;
+    const b=document.createElement("button");b.textContent="Remove";b.onclick=()=>{delete contacts[n];store.set("contacts",contacts);drawContacts()};
+    r.append(s,b);box.appendChild(r)});
+}
+$("cb").onclick=()=>{drawContacts();$("panel").style.display="block"};
+$("close").onclick=()=>{$("panel").style.display="none"};
+$("add").onclick=()=>{const n=$("cn").value.trim().toLowerCase(),p=$("cp").value.trim();
+  if(n&&p){contacts[n]=p;store.set("contacts",contacts);$("cn").value=$("cp").value="";drawContacts()}};
+$("tb").onclick=()=>{const r=document.documentElement,d=getComputedStyle(r).getPropertyValue("--bg").trim()==="#070b14";r.dataset.theme=d?"light":"dark"};
+
+/* ---------- connect brain ---------- */
+$("sk").onclick=()=>{KEY=$("ak").value.trim();store.set("key",KEY);$("ak").value="";say(KEY?"Smart brain connected.":"Key cleared.","j");$("panel").style.display="none"};
+say("Hi, I’m Jarvis. Tap the orb and say “Hello Jarvis”, or type a command like “open YouTube”.","j");
+</script>
+</body>
+</html>
